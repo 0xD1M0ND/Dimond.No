@@ -31,7 +31,7 @@ jobs:
             -v ./iso-output:/output \
             -v /var/lib/containers:/var/lib/containers \
             ghcr.io/blue-build/cli:latest \
-            generate-iso --output-dir /output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/madironmoath-gif/dimond-no:45
+            generate-iso --output-dir /output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/0xd1m0nd/dimond-no:45
 
       - name: Upload ISO to GitHub Releases
         uses: softprops/action-gh-release@v2
