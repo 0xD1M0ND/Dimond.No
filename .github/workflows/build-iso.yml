@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install BlueBuild
         run: |
-          curl -sSfL https://blue-build.org | bash
+          curl -sSfL https://blue-build.org/install.sh | bash
           echo "$HOME/.local/bin" >> $GITHUB_PATH
       - name: Generate ISO
         run: |
