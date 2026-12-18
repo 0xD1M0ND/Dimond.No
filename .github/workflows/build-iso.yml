@@ -1,4 +1,4 @@
-name: Build Dimond.No ISO
+name: Build Official ISO
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ jobs:
   build-iso:
     runs-on: ubuntu-latest
     steps:
-      - name: Maximize build space
+      - name: Free Disk Space
         uses: easimon/maximize-build-space@master
         with:
           root-reserve-mb: 512
@@ -21,24 +21,29 @@ jobs:
           remove-haskell: 'true'
           remove-codeql: 'true'
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Generate Dimond.No ISO via Official Container
+      - name: Pull Signed OS Image
         run: |
-          mkdir -p iso-output
-          sudo podman run --rm --privileged \
-            -v ./iso-output:/output \
-            -v /var/lib/containers:/var/lib/containers \
-            ghcr.io/blue-build/cli:latest \
-            generate-iso --output-dir /output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/0xd1m0nd/dimond-no:45
+          sudo podman pull ghcr.io/0xd1m0nd/dimond-no:45
 
-      - name: Upload ISO to GitHub Releases
+      - name: Generate Bootable ISO via bootc-image-builder
+        run: |
+          mkdir -p output
+          sudo podman run --rm --privileged \
+            --pull=newer \
+            --security-opt label=type:unconfined_t \
+            -v ./output:/output \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            --type anaconda-iso \
+            --local \
+            ghcr.io/0xd1m0nd/dimond-no:45
+          mv output/bootiso/install.iso output/Dimond.No-45-x86_64.iso
+
+      - name: Publish ISO to Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v45-latest
-          name: "Dimond.No OS (Official ISO)"
-          body: "Official Bootable ISO for Dimond.No OS (x86_64)."
-          files: iso-output/Dimond.No-45-x86_64.iso
+          tag_name: v45-iso
+          name: "Dimond.No OS 45 (x86_64)"
+          files: output/Dimond.No-45-x86_64.iso
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
