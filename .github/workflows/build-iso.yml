@@ -25,7 +25,7 @@ jobs:
       - name: Generate ISO
         run: |
           mkdir -p iso-output
-          sudo bluebuild generate-iso --output-dir ./iso-output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/madironmoath-gif/dimond-no:45
+          sudo $HOME/.local/bin/bluebuild generate-iso --output-dir ./iso-output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/madironmoath-gif/dimond-no:45
       - name: Upload Release
         uses: softprops/action-gh-release@v2
         with:
