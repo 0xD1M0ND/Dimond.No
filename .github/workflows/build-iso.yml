@@ -24,12 +24,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build ISO with Official BlueBuild Action
-        uses: blue-build/github-action/generate-iso@v1
-        with:
-          image: ghcr.io/madironmoath-gif/dimond-no:45
-          iso-name: Dimond.No-45-x86_64.iso
-          output-dir: ./iso-output
+      - name: Generate Dimond.No ISO via Official Container
+        run: |
+          mkdir -p iso-output
+          sudo podman run --rm --privileged \
+            -v ./iso-output:/output \
+            -v /var/lib/containers:/var/lib/containers \
+            ghcr.io/blue-build/cli:latest \
+            generate-iso --output-dir /output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/madironmoath-gif/dimond-no:45
 
       - name: Upload ISO to GitHub Releases
         uses: softprops/action-gh-release@v2
