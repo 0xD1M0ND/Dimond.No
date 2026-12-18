@@ -1,0 +1,45 @@
+name: Build Dimond.No ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Maximize build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 512
+          swap-size-mb: 1024
+          remove-dotnet: 'true'
+          remove-android: 'true'
+          remove-haskell: 'true'
+          remove-codeql: 'true'
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install BlueBuild CLI
+        run: |
+          curl -sSfL https://blue-build.org | bash
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Generate Dimond.No ISO
+        run: |
+          mkdir -p iso-output
+          sudo bluebuild generate-iso --output-dir ./iso-output --iso-name Dimond.No-45-x86_64.iso image ghcr.io/madironmoath-gif/dimond-no:45
+
+      - name: Upload ISO to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v45-latest
+          name: "Dimond.No OS (Official ISO)"
+          body: "Official Bootable ISO for Dimond.No OS (x86_64)."
+          files: iso-output/Dimond.No-45-x86_64.iso
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
