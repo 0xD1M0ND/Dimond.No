@@ -40,7 +40,7 @@ jobs:
           mv output/bootiso/install.iso output/Dimond.No-45-x86_64.iso
 
       - name: Publish ISO to Releases
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v45-iso
           name: "Dimond.No OS 45 (x86_64)"
